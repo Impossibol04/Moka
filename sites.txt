@@ -1,0 +1,4 @@
+# Un site de départ par ligne. FouineBot reste sur ces sites.
+https://wiki.archlinux.org/title/Main_page
+https://developer.mozilla.org/fr/docs/Web
+https://www.cybermalveillance.gouv.fr/
