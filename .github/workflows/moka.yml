@@ -1,0 +1,65 @@
+name: moka
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Durée d'exploration (minutes, 330 max)"
+        default: "300"
+  schedule:
+    - cron: "17 2 * * *"   # chaque nuit : un nouveau passage, l'index grandit
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: moka
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Reprendre l'index de la nuit précédente
+        uses: actions/cache/restore@v4
+        with:
+          path: moka.db
+          key: moka-db-${{ github.run_id }}
+          restore-keys: moka-db-
+
+      - name: Explorer le web
+        run: python moka.py crawl --file sites.txt --open-web --minutes ${{ inputs.minutes || '300' }} --refresh 30
+
+      - name: Garder l'index pour la prochaine fois
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: moka.db
+          key: moka-db-${{ github.run_id }}
+
+      - name: Générer le site
+        run: python moka.py export _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: crawl
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
