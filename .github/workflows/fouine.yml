@@ -1,0 +1,65 @@
+name: Fouine — exploration et publication
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Pages max à explorer pendant ce passage"
+        default: "500"
+  schedule:
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fouine
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Récupérer l'index du passage précédent
+        uses: actions/cache/restore@v4
+        with:
+          path: fouine.db
+          key: fouine-db-${{ github.run_id }}
+          restore-keys: fouine-db-
+
+      - name: Explorer les sites de sites.txt
+        run: python fouine.py crawl --file sites.txt --max-pages ${{ inputs.max_pages || '500' }} --refresh 7
+
+      - name: Sauvegarder l'index pour la prochaine fois
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: fouine.db
+          key: fouine-db-${{ github.run_id }}
+
+      - name: Générer le site statique
+        run: python fouine.py export _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
