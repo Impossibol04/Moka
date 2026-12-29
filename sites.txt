@@ -1,0 +1,11 @@
+# Points de départ de MokaBot (un par ligne). Il suit ensuite les liens vers tout le web.
+https://fr.wikipedia.org/wiki/Portail:Informatique
+https://linuxfr.org/
+https://wiki.archlinux.org/title/Main_page
+https://developer.mozilla.org/fr/
+https://www.cybermalveillance.gouv.fr/
+https://news.ycombinator.com/
+https://lobste.rs/
+https://github.com/trending
+https://www.lemonde.fr/pixels/
+https://korben.info/

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>moka</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23fab387' stroke-width='6'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23cba6f7'/%3E%3C/svg%3E">
+<style>
+:root{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--s0:#313244;--s1:#45475a;--s2:#585b70;--text:#cdd6f4;--sub:#a6adc8;--ov:#7f849c;
+--mauve:#cba6f7;--peach:#fab387;--pink:#f5c2e7;--blue:#89b4fa;--sky:#89dceb;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--teal:#94e2d5;--lav:#b4befe;--visited:#cba6f7;--glow:.16}
+[data-theme=light]{--base:#eff1f5;--mantle:#e6e9ef;--crust:#dce0e8;--s0:#ccd0da;--s1:#bcc0cc;--s2:#acb0be;--text:#4c4f69;--sub:#5c5f77;--ov:#8c8fa1;
+--mauve:#8839ef;--peach:#fe640b;--pink:#ea76cb;--blue:#1e66f5;--sky:#04a5e5;--green:#40a02b;--yellow:#df8e1d;--red:#d20f39;--teal:#179299;--lav:#7287fd;--visited:#8839ef;--glow:.10}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--base);color:var(--text);font:15px/1.6 Inter,"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:var(--blue)}
+::selection{background:var(--mauve);color:var(--base)}
+:focus-visible{outline:2px solid var(--peach);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.mono{font-family:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace}
+
+/* marque */
+.brand{display:inline-flex;align-items:center;font-weight:800;letter-spacing:-.06em;text-decoration:none;color:var(--text);line-height:1;user-select:none}
+.brand .o{display:inline-block;width:.56em;height:.56em;border-radius:50%;border:.13em solid var(--peach);margin:0 .03em 0 .05em;position:relative;transform:translateY(.08em)}
+.brand .o::after{content:"";position:absolute;inset:0;margin:auto;width:.13em;height:.13em;border-radius:50%;background:var(--mauve)}
+.brand.big{font-size:clamp(64px,14vw,112px)}
+.brand.sm{font-size:30px}
+
+/* accueil */
+#home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px 14vh;position:relative;isolation:isolate}
+#home::before{content:"";position:absolute;z-index:-1;width:min(720px,90vw);aspect-ratio:1;border-radius:50%;top:8%;
+  background:radial-gradient(circle at 35% 40%,color-mix(in srgb,var(--mauve) calc(var(--glow)*100%),transparent),transparent 60%),radial-gradient(circle at 65% 60%,color-mix(in srgb,var(--peach) calc(var(--glow)*80%),transparent),transparent 55%);filter:blur(30px);pointer-events:none}
+.tag{margin:14px 0 30px;color:var(--ov);font-size:14px;letter-spacing:.02em}
+.tag b{color:var(--sub);font-weight:600}
+
+/* barre de recherche */
+.sbox{position:relative;width:100%;max-width:640px}
+.field{display:flex;align-items:center;gap:12px;background:var(--mantle);border:1px solid var(--s0);border-radius:16px;padding:0 8px 0 18px;height:54px;transition:border-color .15s,box-shadow .15s}
+.field:hover{border-color:var(--s1)}
+.sbox:focus-within .field{border-color:var(--peach);box-shadow:0 0 0 4px color-mix(in srgb,var(--peach) 18%,transparent)}
+.sbox.open .field{border-radius:16px 16px 0 0}
+.field>svg{width:19px;height:19px;color:var(--ov);flex:none}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;height:100%;font-size:17px}
+.field input::placeholder{color:var(--ov)}
+.field input::-webkit-search-cancel-button{display:none}
+.kbd{font:12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--ov);border:1px solid var(--s1);border-radius:6px;padding:4px 7px;margin-right:6px}
+.sbox:focus-within .kbd{display:none}
+.clear{border:0;background:none;color:var(--ov);cursor:pointer;width:34px;height:34px;border-radius:10px;font-size:20px;line-height:1}
+.clear:hover{background:var(--s0);color:var(--text)}
+.ac{position:absolute;left:0;right:0;top:100%;margin:0;padding:6px;list-style:none;background:var(--mantle);border:1px solid var(--peach);border-top:1px solid var(--s0);border-radius:0 0 16px 16px;z-index:30;box-shadow:0 0 0 4px color-mix(in srgb,var(--peach) 18%,transparent),0 18px 40px rgba(0,0,0,.25)}
+.ac li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;cursor:pointer}
+.ac li.sel,.ac li:hover{background:var(--s0)}
+.ac svg{width:15px;height:15px;color:var(--ov);flex:none}
+.ac span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac b{color:var(--text)}.ac span{color:var(--sub)}
+
+.actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+.btn{background:var(--mantle);border:1px solid var(--s0);border-radius:12px;padding:9px 16px;cursor:pointer;font-size:14px;color:var(--sub)}
+.btn:hover{border-color:var(--s1);color:var(--text)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:34px;max-width:640px}
+.chip{font:12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--sub);background:var(--mantle);border:1px solid var(--s0);border-radius:8px;padding:7px 10px;cursor:pointer}
+.chip i{font-style:normal;color:var(--peach)}
+.chip:hover{border-color:var(--s1);color:var(--text)}
+
+/* résultats */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:28px;padding:14px 28px;background:color-mix(in srgb,var(--base) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--s0)}
+.top .sbox{max-width:700px}.top .field{height:46px;border-radius:14px}.top .sbox.open .field{border-radius:14px 14px 0 0}
+.ibtn{margin-left:auto;border:1px solid transparent;background:none;cursor:pointer;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--sub);flex:none}
+.ibtn:hover{background:var(--mantle);border-color:var(--s0);color:var(--text)}
+.ibtn svg{width:19px;height:19px}
+#results{flex:1;width:100%;max-width:1000px;padding:8px 28px 48px 186px}
+.meta{color:var(--ov);font-size:13px;margin:14px 0 22px}
+.dym{margin:-6px 0 22px;font-size:17px}.dym a{color:var(--peach);font-weight:700;font-style:italic;cursor:pointer;text-decoration:none}
+.note{color:var(--ov);font-size:13px;margin:-14px 0 22px}
+.list{list-style:none;padding:0;margin:0}
+.res{margin:0 0 30px;max-width:680px;animation:rise .25s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}
+.src{display:flex;align-items:center;gap:11px;margin-bottom:5px}
+.fav{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,var(--mantle));color:var(--c);font-weight:800;font-size:13px;flex:none;border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.site{font-size:14px;line-height:1.25;color:var(--text)}
+.crumb{font-size:12.5px;color:var(--ov);line-height:1.3;overflow-wrap:anywhere}
+.ttl{font-size:20px;line-height:1.3;text-decoration:none;color:var(--blue);font-weight:500}
+.ttl:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.ttl:visited{color:var(--visited)}
+.ttl mark{background:none;color:inherit}
+.snip{margin:5px 0 0;color:var(--sub);font-size:14.5px;overflow-wrap:anywhere}
+.snip mark{background:none;color:var(--text);font-weight:650}
+.skel{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--mantle),var(--s0),var(--mantle));background-size:200% 100%;animation:sh 1.2s infinite;margin:8px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{color:var(--sub)}.empty b{color:var(--text)}.empty ul{padding-left:18px}
+.web{border-top:1px solid var(--s0);padding-top:18px;color:var(--ov);font-size:14px;max-width:680px}
+.web a{margin-right:16px;color:var(--sub)}.web a:hover{color:var(--text)}
+.pager{display:flex;align-items:flex-end;margin:40px 0 16px;user-select:none;flex-wrap:wrap}
+.pg{display:flex;flex-direction:column;align-items:center;font-size:32px;font-weight:800;letter-spacing:-.06em;text-decoration:none;color:var(--text);min-width:20px}
+.pg small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--blue);min-height:20px;padding:0 4px}
+.pg .po{color:var(--peach)}.pg.cur .po{color:var(--mauve)}.pg.cur small{color:var(--text)}
+a.pg:hover small{text-decoration:underline}
+
+/* barre d'état façon waybar */
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;background:var(--mantle);border-top:1px solid var(--s0)}
+.mod{font:12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--sub);background:var(--base);border:1px solid var(--s0);border-radius:8px;padding:7px 10px;display:inline-flex;gap:7px;align-items:center}
+.mod .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.mod.err .dot{background:var(--red)}
+.mod b{color:var(--text);font-weight:600}
+.bar .sp{flex:1}
+.bar button.mod{cursor:pointer}.bar button.mod:hover{color:var(--text);border-color:var(--s1)}
+
+@media (max-width:1000px){#results{padding:8px 24px 40px}}
+@media (max-width:640px){.top{flex-wrap:wrap;gap:10px;padding:10px 14px}.top .sbox{order:3;max-width:none}.ibtn{margin-left:auto}.ttl{font-size:18px}#results{padding:6px 16px 30px}.kbd{display:none}.bar .hide-s{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <a href="./" class="brand sm" id="brandTop" aria-label="Accueil moka">m<span class="o"></span>ka</a>
+  <form class="sbox" id="formTop" role="search"></form>
+  <button type="button" class="ibtn" data-act="theme" aria-label="Changer de thème" title="Thème"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+
+<main id="home">
+  <div class="brand big" aria-label="moka">m<span class="o"></span>ka</div>
+  <p class="tag" id="tagline">le moteur de recherche <b>indépendant</b> qui explore le web à son rythme</p>
+  <form class="sbox" id="formHome" role="search"></form>
+  <div class="actions">
+    <button type="submit" form="formHome" class="btn">Rechercher</button>
+    <button type="button" class="btn" id="lucky">J'ai de la chance</button>
+  </div>
+  <div class="chips">
+    <button type="button" class="chip" data-ins='"'><i>"</i>phrase exacte<i>"</i></button>
+    <button type="button" class="chip" data-ins="-"><i>-</i>exclure</button>
+    <button type="button" class="chip" data-ins="site:"><i>site:</i>domaine</button>
+    <button type="button" class="chip" data-ins="!g "><i>!g</i> google</button>
+    <button type="button" class="chip" data-ins="!w "><i>!w</i> wikipédia</button>
+    <button type="button" class="chip" data-ins="!yt "><i>!yt</i> youtube</button>
+    <button type="button" class="chip" data-ins="!gh "><i>!gh</i> github</button>
+  </div>
+</main>
+
+<main id="results" hidden aria-live="polite">
+  <div class="meta" id="meta"></div>
+  <div id="dym"></div>
+  <ol class="list" id="list"></ol>
+  <nav class="pager" id="pager" aria-label="Pages de résultats"></nav>
+  <div class="web" id="web"></div>
+</main>
+
+<footer class="bar">
+  <span class="mod" id="mIndex"><span class="dot"></span>index</span>
+  <span class="mod" id="mPages">– pages</span>
+  <span class="mod hide-s" id="mHosts">– sites</span>
+  <span class="mod hide-s" id="mQueue">– en file</span>
+  <span class="sp"></span>
+  <span class="mod hide-s" id="mDate">–</span>
+  <button type="button" class="mod" data-act="theme">thème</button>
+</footer>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n || 0).toLocaleString("fr-FR");
+const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let theme = LS.get("moka.theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+document.documentElement.dataset.theme = theme;
+
+/* ---------- Texte : mêmes règles que moka.py ---------- */
+const STOP = new Set(("a au aux avec ce ces cet cette d dans de des du elle elles en est et etre il ils je l la le les leur lui ma mais " +
+  "me mes mon n ne nos notre nous on ou par pas pour qu que qui s sa se ses son sont sur ta te tes ton tu un une vos " +
+  "votre vous y c j m t plus tres comme the of and to in is for on with an at by be it this that are was or as from").split(" "));
+const fold = s => String(s).toLowerCase().normalize("NFD").replace(/\p{Mn}/gu, "");
+const TOK = /[\p{L}\p{N}]+/gu;
+const stem = w => (w.length > 4 && /[sx]$/.test(w) ? w.slice(0, -1) : w);
+const toks = s => { const n = fold(s); const j = (n.match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu) || []).map(w => w.replace(/-/g, ""));
+  return [...(n.match(TOK) || []), ...j].filter(w => !STOP.has(w) && w.length < 40).map(stem); };
+const enc = new TextEncoder();
+const shardOf = (t, n) => { let h = 0x811c9dc5; for (const b of enc.encode(t)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h % n; };
+
+/* ---------- Données (chargées à la demande) ---------- */
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+const META = getJSON("meta.json");
+let VOCAB = null, vocabMap = null, surface = new Map(), HOSTS = null;
+const vocabP = getJSON("vocab.json").then(v => { VOCAB = v.map(x => x[0]); vocabMap = new Map(v.map(x => [x[0], x[1]])); v.forEach(x => x[2] && surface.set(x[0], x[2])); }).catch(() => { VOCAB = []; vocabMap = new Map(); });
+const hostsP = getJSON("hosts.json").then(h => (HOSTS = h)).catch(() => (HOSTS = { hosts: [], doc: [] }));
+const shardCache = new Map(), chunkCache = new Map();
+async function postings(t) {
+  const m = await META, i = shardOf(t, m.shards);
+  if (!shardCache.has(i)) shardCache.set(i, getJSON(`t/${i}.json`).catch(() => ({})));
+  return (await shardCache.get(i))[t] || null;
+}
+async function docMeta(id) {
+  const m = await META, k = Math.floor(id / m.chunk);
+  if (!chunkCache.has(k)) chunkCache.set(k, getJSON(`d/${k}.json`).catch(() => []));
+  const row = (await chunkCache.get(k))[id % m.chunk];
+  return row ? { id, url: row[0], title: row[1], desc: row[2], text: row[3] } : null;
+}
+const hostOfDoc = id => HOSTS?.hosts[HOSTS.doc[id]] || "";
+
+/* ---------- Recherche ---------- */
+function lev(a, b, max) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; let min = i;
+    for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (cur[j] < min) min = cur[j]; }
+    if (min > max) return max + 1; prev = cur; }
+  return prev[b.length];
+}
+function closest(t) {
+  if (t.length < 4 || /^\d+$/.test(t)) return null;
+  const max = t.length <= 6 ? 1 : 2; let best = null, bd = 9, bf = 0;
+  for (const v of VOCAB) { if (v[0] !== t[0] || Math.abs(v.length - t.length) > max) continue;
+    const d = lev(t, v, max); if (d <= max) { const f = vocabMap.get(v); if (d < bd || (d === bd && f > bf)) { best = v; bd = d; bf = f; } } }
+  return best;
+}
+function parse(q) {
+  const P = { must: [], terms: [], neg: [], site: null };
+  q = q.replace(/"([^"]+)"/g, (_, p) => { const t = toks(p); P.must.push(...t); P.terms.push(...t); return " "; });
+  for (const w of q.split(/\s+/)) { if (!w) continue;
+    if (/^site:./i.test(w)) { P.site = fold(w.slice(5)).replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, ""); continue; }
+    if (w.length > 1 && w[0] === "-") { P.neg.push(...toks(w.slice(1))); continue; }
+    P.terms.push(...toks(w)); }
+  P.terms = [...new Set(P.terms)]; P.must = [...new Set(P.must)];
+  return P;
+}
+async function search(q) {
+  const t0 = performance.now();
+  await Promise.all([META, vocabP, hostsP]);
+  const P = parse(q), scores = new Map(), hit = new Map(), hl = new Set(), fixes = new Map();
+  await Promise.all(P.terms.map(async (t, ix) => {
+    let list = [[t, 1]];
+    if (ix === P.terms.length - 1 && t.length >= 3)
+      list.push(...VOCAB.filter(v => v !== t && v.startsWith(t)).slice(0, 3).map(v => [v, 0.35]));
+    let got = await Promise.all(list.map(async ([v, w]) => [v, w, await postings(v)]));
+    if (!got.some(g => g[2])) { const c = closest(t); if (c) { fixes.set(t, c); got = [[c, 0.9, await postings(c)]]; } }
+    for (const [v, w, post] of got) { if (!post) continue; hl.add(v);
+      for (let i = 0; i < post.length; i += 2) { const d = post[i];
+        scores.set(d, (scores.get(d) || 0) + post[i + 1] * w);
+        let s = hit.get(d); if (!s) hit.set(d, (s = new Set())); s.add(t); } }
+  }));
+  const banned = new Set();
+  for (const n of P.neg) { const p = await postings(n); if (p) for (let i = 0; i < p.length; i += 2) banned.add(p[i]); }
+  if (!P.terms.length && P.site) HOSTS.doc.forEach((_, d) => scores.set(d, 1 / (d + 1)));
+  const out = [];
+  for (const [d, s] of scores) {
+    if (banned.has(d)) continue;
+    const h = hit.get(d) || new Set();
+    if (P.must.some(t => !h.has(t) && !fixes.has(t))) continue;
+    if (P.site) { const ho = hostOfDoc(d); if (!(ho === P.site || ho.endsWith("." + P.site))) continue; }
+    const cover = P.terms.length ? h.size / P.terms.length : 1;
+    out.push([d, s * (0.15 + 0.85 * cover * cover)]);
+  }
+  out.sort((a, b) => b[1] - a[1]);
+  // diversité douce : chaque page supplémentaire d'un même site perd un peu de poids
+  const per = new Map();
+  for (const r of out) { const ho = hostOfDoc(r[0]), c = per.get(ho) || 0; per.set(ho, c + 1); r[1] *= Math.pow(0.8, c); }
+  out.sort((a, b) => b[1] - a[1]);
+  const corrected = fixes.size ? q.split(/(\s+)/).map(w => { const t = toks(w); if (t.length !== 1 || /^(-|site:|")/.test(w)) return w;
+      const c = fixes.get(t[0]); return c ? surface.get(c) || c : w; }).join("") : null;
+  return { ids: out.map(r => r[0]), hl, corrected, ms: performance.now() - t0 };
+}
+function highlight(text, hl) {
+  let out = "", last = 0;
+  String(text).replace(TOK, (w, off) => { out += esc(text.slice(last, off)); const n = fold(w);
+    out += !STOP.has(n) && hl.has(stem(n)) ? `<mark>${esc(w)}</mark>` : esc(w); last = off + w.length; return w; });
+  return out + esc(text.slice(last));
+}
+function snippet(d, hl) {
+  const body = d.text || ""; let first = -1;
+  for (const m of body.matchAll(TOK)) { const n = fold(m[0]); if (!STOP.has(n) && hl.has(stem(n))) { first = m.index; break; } }
+  if (first < 0 && d.desc) return highlight(d.desc, hl);
+  let start = first < 0 ? 0 : Math.max(0, first - 80);
+  if (start > 0) { const sp = body.indexOf(" ", start); if (sp > -1 && sp < first) start = sp + 1; }
+  let end = Math.min(body.length, start + 250); if (end < body.length) { const sp = body.lastIndexOf(" ", end); if (sp > start) end = sp; }
+  return (start > 0 ? "… " : "") + highlight(body.slice(start, end), hl) + (end < body.length ? " …" : "");
+}
+
+/* ---------- Navigation ---------- */
+const BANGS = { g:"https://www.google.com/search?q=", ddg:"https://duckduckgo.com/?q=", b:"https://www.bing.com/search?q=",
+  yt:"https://www.youtube.com/results?search_query=", w:"https://fr.wikipedia.org/w/index.php?search=",
+  gh:"https://github.com/search?q=", gl:"https://gitlab.com/search?search=", aw:"https://wiki.archlinux.org/index.php?search=" };
+let hist = LS.get("moka.history", []);
+const remember = q => { hist = [q, ...hist.filter(x => x !== q)].slice(0, 30); LS.set("moka.history", hist); };
+const base = location.pathname.replace(/(index|404)\.html$/, "");
+function go(raw, page = 1) {
+  const q = String(raw || "").trim(); if (!q) return;
+  const bang = q.match(/(?:^|\s)!([a-z]+)(?=\s|$)/i);
+  if (bang && BANGS[bang[1].toLowerCase()]) { remember(q); location.href = BANGS[bang[1].toLowerCase()] + encodeURIComponent(q.replace(bang[0], " ").trim()); return; }
+  if (!/\s/.test(q) && /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,10}(\/\S*)?$/i.test(q) && !/\.(js|py|md|txt|conf|html?|sh|json)$/i.test(q)) { location.href = /^https?:/i.test(q) ? q : "https://" + q; return; }
+  remember(q);
+  history.pushState(null, "", base + "?q=" + encodeURIComponent(q) + (page > 1 ? "&p=" + page : "")); render();
+}
+const COLORS = ["--mauve","--peach","--blue","--green","--pink","--teal","--yellow","--sky","--red","--lav"];
+const colorOf = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `var(${COLORS[h % COLORS.length]})`; };
+const crumb = u => { try { const x = new URL(u); return [x.host.replace(/^www\./, ""), ...x.pathname.split("/").filter(Boolean).map(p => { try { return decodeURIComponent(p); } catch { return p; } })].join(" › "); } catch { return u; } };
+const siteName = h => { if (/^[\d.:\[\]]+$/.test(h)) return h; const p = h.replace(/:\d+$/, "").replace(/^www\./, "").split("."); const n = p.length > 1 ? p[p.length - 2] : p[0]; return n.charAt(0).toUpperCase() + n.slice(1); };
+const PER = 10;
+let reqId = 0;
+
+async function render() {
+  const sp = new URLSearchParams(location.search), q = (sp.get("q") || "").trim();
+  if (!q) { $("#home").hidden = false; $("#results").hidden = true; $("#top").hidden = true; document.title = "moka"; $("#formHome").q.value = ""; return; }
+  $("#home").hidden = true; $("#results").hidden = false; $("#top").hidden = false;
+  $("#formTop").q.value = q; document.title = q + " · moka";
+  const id = ++reqId;
+  $("#meta").textContent = ""; $("#dym").innerHTML = ""; $("#pager").innerHTML = ""; $("#web").innerHTML = "";
+  $("#list").innerHTML = Array.from({ length: 4 }, () => `<li class="res"><div class="skel" style="width:30%"></div><div class="skel" style="width:70%;height:20px"></div><div class="skel" style="width:95%"></div></li>`).join("");
+  let r, shownFor = null;
+  try { r = await search(q); if (!r.ids.length && r.corrected) { shownFor = r.corrected; r = await search(r.corrected); } else if (r.corrected) shownFor = r.corrected; }
+  catch { if (id === reqId) $("#list").innerHTML = `<li class="res empty">L'index n'a pas pu être chargé. Le workflow GitHub a-t-il déjà tourné ?</li>`; return; }
+  if (id !== reqId) return;
+  const pages = Math.max(1, Math.ceil(r.ids.length / PER)), p = Math.min(pages, Math.max(1, parseInt(sp.get("p"), 10) || 1));
+  const docs = (await Promise.all(r.ids.slice((p - 1) * PER, p * PER).map(docMeta))).filter(Boolean);
+  if (id !== reqId) return;
+  $("#meta").textContent = r.ids.length ? `${p > 1 ? `Page ${p} · ` : ""}environ ${fmt(r.ids.length)} résultat${r.ids.length > 1 ? "s" : ""} · ${(r.ms / 1000).toFixed(2).replace(".", ",")} s` : "";
+  $("#dym").innerHTML = shownFor ? `<p class="dym">Résultats pour <a data-q="${esc(shownFor)}">${esc(shownFor)}</a></p><p class="note">Orthographe corrigée à la place de « ${esc(q)} »</p>` : "";
+  $("#list").innerHTML = docs.length ? docs.map((d, k) => { const ho = hostOfDoc(d.id) || crumb(d.url).split(" › ")[0]; return `<li class="res" style="animation-delay:${k * 25}ms">
+      <div class="src"><span class="fav" style="--c:${colorOf(ho)}">${esc((ho.replace(/^www\./, "")[0] || "?").toUpperCase())}</span>
+      <div><div class="site">${esc(siteName(ho))}</div><div class="crumb">${esc(crumb(d.url))}</div></div></div>
+      <a class="ttl" href="${esc(d.url)}" rel="noopener noreferrer">${highlight(d.title, r.hl)}</a>
+      <p class="snip">${snippet(d, r.hl)}</p></li>`; }).join("")
+    : `<li class="res empty"><p>Aucun résultat pour <b>${esc(q)}</b>.</p><ul><li>Vérifie l'orthographe ou essaie des mots plus généraux.</li><li>Retire les guillemets, les exclusions ou <code>site:</code>.</li><li>Moka n'a peut-être pas encore exploré cette partie du web : il grandit à chaque passage.</li></ul></li>`;
+  if (pages > 1) {
+    const from = Math.max(1, Math.min(p - 4, pages - 9)), to = Math.min(pages, from + 9);
+    const href = n => `${base}?q=${encodeURIComponent(q)}${n > 1 ? "&p=" + n : ""}`;
+    const cell = (n, inner, label, nav) => (n === p && !nav) || !n ? `<span class="pg ${n === p && !nav ? "cur" : ""}">${inner}<small>${label}</small></span>` : `<a class="pg" href="${href(n)}" data-page>${inner}<small>${label}</small></a>`;
+    let h = cell(p > 1 ? p - 1 : 0, "m", p > 1 ? "‹ préc." : "", true);
+    for (let n = from; n <= to; n++) h += cell(n, `<span class="po">o</span>`, n);
+    h += cell(p < pages ? p + 1 : 0, "ka", p < pages ? "suiv. ›" : "", true);
+    $("#pager").innerHTML = h;
+  }
+  const wq = q.replace(/(^|\s)(site:\S+|-\S+)/g, " ").trim() || q;
+  $("#web").innerHTML = `Ailleurs : ` + [["Google", BANGS.g], ["DuckDuckGo", BANGS.ddg], ["Bing", BANGS.b], ["Wikipédia", BANGS.w]].map(([n, u]) => `<a href="${u + encodeURIComponent(wq)}" rel="noopener">${n}</a>`).join("");
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Barre + suggestions ---------- */
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+function setupBox(form) {
+  form.innerHTML = `<div class="field">${ICON}<input name="q" type="search" autocomplete="off" spellcheck="false" aria-label="Rechercher" placeholder="Rechercher sur le web indépendant"><span class="kbd">/</span><button type="button" class="clear" aria-label="Effacer" hidden>×</button></div><ul class="ac" role="listbox" hidden></ul>`;
+  const input = form.q, ac = form.querySelector(".ac"), clear = form.querySelector(".clear");
+  let items = [], sel = -1, typed = "";
+  const close = () => { ac.hidden = true; sel = -1; form.classList.remove("open"); };
+  const paint = () => [...ac.children].forEach((li, k) => li.classList.toggle("sel", k === sel));
+  const bold = (t, v) => v && fold(t).startsWith(fold(v)) ? esc(t.slice(0, v.length)) + "<b>" + esc(t.slice(v.length)) + "</b>" : esc(t);
+  function open() {
+    typed = input.value; clear.hidden = !typed; const v = typed.trimStart(), nv = fold(v.trim());
+    const h = hist.filter(x => !nv || fold(x).startsWith(nv)).slice(0, nv ? 3 : 7).map(t => [t, 1]);
+    let words = [];
+    if (VOCAB && nv.length >= 2 && !/\s$/.test(typed)) {
+      const parts = v.trim().split(/\s+/), last = fold(parts.pop()), head = parts.join(" ");
+      words = VOCAB.filter(w => w.startsWith(last) && w !== last).slice(0, 6).map(w => [(head + " " + (surface.get(w) || w)).trim(), 0]);
+    }
+    const seen = new Set(); items = [...h, ...words].filter(([t]) => { const k = fold(t); if (seen.has(k) || k === nv) return false; seen.add(k); return true; }).slice(0, 8);
+    if (!items.length || document.activeElement !== input) { close(); return; }
+    ac.innerHTML = items.map(([t, isH], k) => `<li role="option" data-k="${k}">${isH ? CLOCK : ICON}<span>${bold(t, v)}</span></li>`).join("");
+    ac.hidden = false; form.classList.add("open"); sel = -1; paint();
+  }
+  input.addEventListener("input", open); input.addEventListener("focus", open);
+  input.addEventListener("blur", () => setTimeout(close, 120));
+  input.addEventListener("keydown", e => {
+    if (e.key === "Escape") { close(); return; }
+    if (ac.hidden || !items.length || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault(); sel = e.key === "ArrowDown" ? (sel + 1 >= items.length ? -1 : sel + 1) : (sel - 1 < -1 ? items.length - 1 : sel - 1);
+    input.value = sel === -1 ? typed : items[sel][0]; paint();
+  });
+  ac.addEventListener("mousedown", e => { e.preventDefault(); const li = e.target.closest("li"); if (!li) return; input.value = items[+li.dataset.k][0]; close(); input.blur(); go(input.value); });
+  clear.addEventListener("click", () => { input.value = ""; clear.hidden = true; close(); input.focus(); });
+  form.addEventListener("submit", e => { e.preventDefault(); close(); input.blur(); go(input.value); });
+}
+setupBox($("#formHome")); setupBox($("#formTop"));
+
+/* ---------- Barre d'état ---------- */
+const ago = iso => { const m = (Date.now() - new Date(iso)) / 60000; if (!(m >= 0)) return ""; if (m < 60) return `il y a ${Math.max(1, Math.round(m))} min`; if (m < 1440) return `il y a ${Math.round(m / 60)} h`; return `il y a ${Math.round(m / 1440)} j`; };
+META.then(m => {
+  $("#mPages").innerHTML = `<b>${fmt(m.docs)}</b> pages`; $("#mHosts").innerHTML = `<b>${fmt(m.hosts)}</b> sites`;
+  $("#mQueue").innerHTML = `<b>${fmt(m.queue)}</b> en file`; $("#mDate").textContent = "màj " + ago(m.generated);
+  $("#tagline").innerHTML = `<b>${fmt(m.docs)}</b> pages de <b>${fmt(m.hosts)}</b> sites, explorées par son propre robot`;
+}).catch(() => { $("#mIndex").classList.add("err"); $("#mPages").textContent = "index introuvable"; });
+
+/* ---------- Évènements ---------- */
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-act=theme]")) { theme = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = theme; LS.set("moka.theme", theme); return; }
+  const ins = e.target.closest("[data-ins]");
+  if (ins) { const i = $("#formHome").q; const t = ins.dataset.ins; i.value = (i.value.trim() ? i.value.trim() + " " : "") + t + (t === '"' ? '"' : ""); i.focus(); const pos = t === '"' ? i.value.length - 1 : i.value.length; i.setSelectionRange(pos, pos); return; }
+  const dq = e.target.closest("[data-q]"); if (dq) { e.preventDefault(); go(dq.dataset.q); return; }
+  const pg = e.target.closest("[data-page]"); if (pg && !e.ctrlKey && !e.metaKey) { e.preventDefault(); history.pushState(null, "", pg.getAttribute("href")); render(); }
+});
+$("#brandTop").addEventListener("click", e => { e.preventDefault(); history.pushState(null, "", base); render(); });
+$("#lucky").addEventListener("click", async () => {
+  const q = $("#formHome").q.value.trim(); if (!q) { $("#formHome").q.focus(); return; }
+  const r = await search(q).catch(() => null); const d = r && r.ids.length && await docMeta(r.ids[0]);
+  if (d) { remember(q); location.href = d.url; } else go(q);
+});
+addEventListener("popstate", render);
+addEventListener("keydown", e => {
+  if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); ($("#home").hidden ? $("#formTop") : $("#formHome")).q.focus(); }
+});
+render();
+})();
+</script>
+</body>
+</html>
